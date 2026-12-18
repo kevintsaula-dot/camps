@@ -520,8 +520,8 @@ textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
       <input class="fi" id="cLim" type="number" value="0" min="0">
     </div>
     <div class="fg">
-      <label class="fl">Messages (one per line)</label>
-      <textarea class="fi" id="cMsgs" rows="5" placeholder="hey&#10;whats up"></textarea>
+      <label class="fl">Messages <span style="color:var(--text-3);font-weight:400;">(separate full messages with a line containing only <code>---</code>, or a blank line — single newlines stay inside the same message)</span></label>
+      <textarea class="fi" id="cMsgs" rows="7" style="font-family:ui-monospace,monospace;" placeholder="hey what's up&#10;second line of same message&#10;---&#10;check this out https://example.com&#10;more text"></textarea>
     </div>
     <div class="modal-foot">
       <button class="btn" onclick="closeCamp()">Cancel</button>
@@ -626,10 +626,10 @@ function closeSidebar(){
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  STATE + API (all traffic goes to /api/* — webhook never visible)
+//  STATE + API
 // ═══════════════════════════════════════════════════════════════
 const tokens = {};
-const campaignsMap = {}; // tid -> array
+const campaignsMap = {};
 let activeId = null;
 
 const esc = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -644,8 +644,7 @@ async function api(path, body){
   return r.json();
 }
 
-async function refreshState(){
-  const s = await api("/api/state");
+function hydrateState(s){
   Object.keys(tokens).forEach(k => delete tokens[k]);
   Object.keys(campaignsMap).forEach(k => delete campaignsMap[k]);
   Object.assign(tokens, s.tokens || {});
@@ -654,9 +653,14 @@ async function refreshState(){
     if(!campaignsMap[id]) campaignsMap[id] = [];
     tokens[id].campaigns = campaignsMap[id];
   });
+}
+
+async function refreshState(){
+  const s = await api("/api/state");
+  hydrateState(s);
+  if(activeId && !tokens[activeId]) activeId = null;
   renderList();
   renderMain();
-  if(activeId && !tokens[activeId]) activeId = null;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -854,7 +858,7 @@ function openCamp(idx){
     document.getElementById("cMin").value = c.delayMin;
     document.getElementById("cMax").value = c.delayMax;
     document.getElementById("cLim").value = c.sendLimit;
-    document.getElementById("cMsgs").value = c.messages.join("\n");
+    document.getElementById("cMsgs").value = c.messages.join("\n---\n");
   } else {
     document.getElementById("cChan").value = "";
     document.getElementById("cMin").value = 30;
@@ -870,8 +874,16 @@ async function saveCamp(){
   const t = tokens[activeId]; if(!t) return;
   const ch = document.getElementById("cChan").value.trim();
   if(!/^\d{17,20}$/.test(ch)){ alert("Invalid channel ID."); return; }
-  const msgs = document.getElementById("cMsgs").value.split("\n").map(s=>s.trim()).filter(Boolean);
+
+  const raw = document.getElementById("cMsgs").value.replace(/\r\n/g, "\n");
+  let msgs;
+  if (raw.includes("\n---\n") || raw.startsWith("---\n") || raw.endsWith("\n---")) {
+    msgs = raw.split(/\n?---\n?/).map(s => s.trim()).filter(Boolean);
+  } else {
+    msgs = raw.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  }
   if(!msgs.length){ alert("Add at least one message."); return; }
+
   const dmin = parseInt(document.getElementById("cMin").value)||30;
   const dmax = parseInt(document.getElementById("cMax").value)||90;
   const lim = parseInt(document.getElementById("cLim").value)||0;
@@ -911,23 +923,19 @@ async function stopAllC(){
   await refreshState();
 }
 
-// auto-refresh counters every 6s so you see server-side sends live
+// live counter refresh every 6s
 setInterval(async () => {
   try{
     const s = await api("/api/state");
-    Object.keys(tokens).forEach(k => delete tokens[k]);
-    Object.keys(campaignsMap).forEach(k => delete campaignsMap[k]);
-    Object.assign(tokens, s.tokens || {});
-    Object.assign(campaignsMap, s.campaigns || {});
-    Object.keys(tokens).forEach(id => {
-      if(!campaignsMap[id]) campaignsMap[id] = [];
-      tokens[id].campaigns = campaignsMap[id];
-    });
-    if(activeId){ renderList(); renderMain(); }
+    hydrateState(s);
+    if(activeId){
+      if(!tokens[activeId]){ activeId = null; }
+      renderList();
+      renderMain();
+    }
   }catch(_){}
 }, 6000);
 
-// boot
 refreshState();
 </script>
 </body>
