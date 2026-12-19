@@ -3,239 +3,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Campaigns</title>
+<title>Discord Sender</title>
 <style>
 :root, [data-theme="light"] {
-  --bg: #f4f6fb;
-  --surface: #ffffff;
-  --surface-2: #eef2fa;
-  --surface-3: #e2e8f5;
-  --border: #dbe2f0;
-  --border-hi: #bcc7e2;
-  --text: #111827;
-  --text-2: #4b5568;
-  --text-3: #8792ab;
-  --accent: #4f6bff;
-  --accent-hover: #3b56e8;
-  --accent-2: #8b5cf6;
+  --bg: #f4f6fb; --surface: #ffffff; --surface-2: #eef2fa; --surface-3: #e2e8f5;
+  --border: #dbe2f0; --border-hi: #bcc7e2;
+  --text: #111827; --text-2: #4b5568; --text-3: #8792ab;
+  --accent: #4f6bff; --accent-hover: #3b56e8; --accent-2: #8b5cf6;
   --accent-dim: rgba(79,107,255,.11);
-  --green: #10b981;
-  --green-bg: rgba(16,185,129,.12);
-  --red: #ef4444;
-  --red-bg: rgba(239,68,68,.12);
-  --yellow: #d97706;
-  --yellow-bg: rgba(217,119,6,.12);
+  --green: #10b981; --green-bg: rgba(16,185,129,.12);
+  --red: #ef4444; --red-bg: rgba(239,68,68,.12);
+  --yellow: #d97706; --yellow-bg: rgba(217,119,6,.12);
   --shadow-sm: 0 1px 2px rgba(15,23,42,.05);
   --shadow: 0 6px 18px rgba(15,23,42,.07);
   --shadow-lg: 0 20px 48px rgba(15,23,42,.16);
   --overlay: rgba(15,23,42,.45);
   --glass: rgba(255,255,255,.82);
-  --r: 10px;
-  --r-lg: 15px;
-  --r-xl: 20px;
+  --r: 10px; --r-lg: 15px; --r-xl: 20px;
   --ease: cubic-bezier(.34,1.56,.64,1);
   --smooth: cubic-bezier(.4,0,.2,1);
 }
-
 [data-theme="dark"] {
-  --bg: #090b14;
-  --surface: #111524;
-  --surface-2: #181e33;
-  --surface-3: #222a44;
-  --border: rgba(140,160,230,.14);
-  --border-hi: rgba(140,160,230,.28);
-  --text: #f1f4ff;
-  --text-2: #a2aecf;
-  --text-3: #6b779c;
-  --accent: #6d83ff;
-  --accent-hover: #8396ff;
-  --accent-2: #a78bfa;
+  --bg: #090b14; --surface: #111524; --surface-2: #181e33; --surface-3: #222a44;
+  --border: rgba(140,160,230,.14); --border-hi: rgba(140,160,230,.28);
+  --text: #f1f4ff; --text-2: #a2aecf; --text-3: #6b779c;
+  --accent: #6d83ff; --accent-hover: #8396ff; --accent-2: #a78bfa;
   --accent-dim: rgba(109,131,255,.16);
-  --green: #1fd18a;
-  --green-bg: rgba(31,209,138,.14);
-  --red: #f65b5b;
-  --red-bg: rgba(246,91,91,.14);
-  --yellow: #f5b841;
-  --yellow-bg: rgba(245,184,65,.14);
+  --green: #1fd18a; --green-bg: rgba(31,209,138,.14);
+  --red: #f65b5b; --red-bg: rgba(246,91,91,.14);
+  --yellow: #f5b841; --yellow-bg: rgba(245,184,65,.14);
   --shadow-sm: 0 1px 3px rgba(0,0,0,.35);
   --shadow: 0 8px 24px rgba(0,0,0,.45);
   --shadow-lg: 0 24px 60px rgba(0,0,0,.75);
   --overlay: rgba(0,0,0,.72);
   --glass: rgba(17,21,36,.82);
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
 body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--bg); color: var(--text);
   font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  overflow: hidden;
+  -webkit-font-smoothing: antialiased; overflow: hidden;
   transition: background .3s var(--smooth), color .3s var(--smooth);
 }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
 
-#particles {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-}
+#particles { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 
-.app {
-  display: grid;
-  grid-template-columns: 284px 1fr;
-  height: 100vh;
-  height: 100dvh;
-  transition: grid-template-columns .32s var(--smooth);
-}
+.app { display: grid; grid-template-columns: 284px 1fr; height: 100vh; height: 100dvh; transition: grid-template-columns .32s var(--smooth); }
 .app.collapsed { grid-template-columns: 0px 1fr; }
 
 .sidebar {
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; height: 100%;
+  box-shadow: var(--shadow-sm); overflow: hidden;
   transition: transform .32s var(--smooth), opacity .25s var(--smooth), background .3s var(--smooth);
-  position: relative;
-  z-index: 30;
+  position: relative; z-index: 30;
 }
-.app.collapsed .sidebar {
-  transform: translateX(-100%);
-  opacity: 0;
-  pointer-events: none;
-  border-right: none;
-}
+.app.collapsed .sidebar { transform: translateX(-100%); opacity: 0; pointer-events: none; border-right: none; }
 
-.brand {
-  padding: 18px 16px 14px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
+.brand { padding: 18px 16px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 11px; }
 .brand-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 40px; height: 40px; border-radius: 12px;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
-  box-shadow: 0 6px 16px rgba(79,107,255,.38);
-  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; box-shadow: 0 6px 16px rgba(79,107,255,.38); flex-shrink: 0;
   transition: transform .35s var(--ease);
 }
 .brand:hover .brand-logo { transform: rotate(-8deg) scale(1.06); }
-.brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -.2px; }
-.brand p { font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
+.brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -.2px; }
+.brand p { font-size: 11px; color: var(--text-3); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-bg); animation: pulseDot 1.6s infinite; }
 
 .theme-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  margin: 10px 10px 4px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-2);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; margin: 10px 10px 4px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r); font-size: 12px; font-weight: 600; color: var(--text-2);
 }
-.theme-switch {
-  position: relative;
-  width: 48px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--surface-3);
-  border: 1px solid var(--border-hi);
-  cursor: pointer;
-  transition: background .25s;
-}
+.theme-switch { position: relative; width: 48px; height: 26px; border-radius: 999px; background: var(--surface-3); border: 1px solid var(--border-hi); cursor: pointer; transition: background .25s; }
 .theme-switch::after {
-  content: "☀️";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 2px 6px rgba(0,0,0,.18);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
+  content: "☀️"; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--surface); box-shadow: 0 2px 6px rgba(0,0,0,.18);
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
   transition: transform .32s var(--ease), background .3s;
 }
 [data-theme="dark"] .theme-switch { background: var(--accent); border-color: var(--accent); }
 [data-theme="dark"] .theme-switch::after { content: "🌙"; transform: translateX(22px); background: #111524; }
 
 .token-list { flex: 1; overflow-y: auto; padding: 8px 10px; }
-.tl-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: .8px;
-  padding: 4px 8px 8px;
-}
 .tli {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 10px;
-  border-radius: var(--r);
-  cursor: pointer;
-  color: var(--text-2);
-  font-size: 13.5px;
-  margin-bottom: 4px;
-  position: relative;
-  overflow: hidden;
-  transition: background .18s, color .18s, transform .18s var(--ease);
-  user-select: none;
+  display: flex; align-items: center; gap: 9px; padding: 10px;
+  border-radius: var(--r); cursor: pointer; color: var(--text-2);
+  font-size: 13.5px; margin-bottom: 4px; position: relative; overflow: hidden;
+  transition: background .18s, color .18s, transform .18s var(--ease); user-select: none;
 }
 .tli:hover { background: var(--surface-2); color: var(--text); transform: translateX(3px); }
 .tli.active { background: var(--accent-dim); color: var(--accent); font-weight: 600; }
-.tli .dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--border-hi);
-  flex-shrink: 0;
-  transition: background .25s, box-shadow .25s;
-}
+.tli .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-hi); flex-shrink: 0; transition: background .25s, box-shadow .25s; }
 .tli .dot.on { background: var(--green); box-shadow: 0 0 0 3px var(--green-bg); animation: pulseDot 1.8s infinite; }
-@keyframes pulseDot {
-  0%,100% { box-shadow: 0 0 0 3px var(--green-bg); }
-  50% { box-shadow: 0 0 0 6px transparent; }
-}
+@keyframes pulseDot { 0%,100% { box-shadow: 0 0 0 3px var(--green-bg); } 50% { box-shadow: 0 0 0 6px transparent; } }
 .tli .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tli .cnt {
-  font-size: 11px; font-weight: 600;
-  background: var(--surface-2); color: var(--text-2);
-  padding: 2px 7px; border-radius: 20px;
-}
-.tli .x {
-  background: none; border: none; color: var(--text-3);
-  cursor: pointer; font-size: 17px; line-height: 1;
-  padding: 2px 5px; border-radius: 6px;
-  transition: background .15s, color .15s, transform .15s;
-}
+.tli .cnt { font-size: 11px; font-weight: 600; background: var(--surface-2); color: var(--text-2); padding: 2px 7px; border-radius: 20px; }
+.tli .x { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 17px; line-height: 1; padding: 2px 5px; border-radius: 6px; transition: background .15s, color .15s, transform .15s; }
 .tli .x:hover { background: var(--red-bg); color: var(--red); transform: scale(1.15); }
 
 .sidebar-foot { padding: 12px; border-top: 1px solid var(--border); }
 .add-btn {
-  width: 100%;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff; border: none; padding: 11px;
-  border-radius: var(--r); font-size: 14px; font-weight: 700;
-  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; border: none; padding: 11px; border-radius: var(--r);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
   box-shadow: 0 5px 16px rgba(79,107,255,.32);
   transition: transform .16s var(--ease), box-shadow .2s, filter .2s;
 }
@@ -244,8 +123,8 @@ body {
 
 .sidebar-toggle {
   position: fixed; left: 0; top: 50%; transform: translateY(-50%);
-  width: 22px; height: 58px;
-  background: var(--surface); border: 1px solid var(--border); border-left: none;
+  width: 22px; height: 58px; background: var(--surface);
+  border: 1px solid var(--border); border-left: none;
   border-radius: 0 10px 10px 0; box-shadow: var(--shadow);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; z-index: 40; color: var(--text-2); font-size: 12px;
@@ -263,7 +142,7 @@ body {
 }
 .mh h2 { font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
 .mh p { font-size: 12.5px; color: var(--text-3); margin-top: 2px; }
-.mh-acts { display: flex; gap: 7px; flex-wrap: wrap; }
+.mh-acts { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
 .ct { padding: 20px 26px 80px; max-width: 1200px; width: 100%; animation: fadeUp .35s var(--smooth); }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -282,6 +161,20 @@ body {
 .btn-success { background: var(--green-bg); border-color: rgba(16,185,129,.35); color: var(--green); }
 .btn-danger { background: var(--red-bg); border-color: rgba(239,68,68,.35); color: var(--red); }
 .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+/* Tabs */
+.tabs {
+  display: flex; gap: 4px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: var(--r);
+  padding: 4px; margin-bottom: 14px; width: fit-content;
+}
+.tab-btn {
+  border: none; background: transparent; color: var(--text-2);
+  padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: all .18s var(--smooth);
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); }
 
 .card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
@@ -311,19 +204,11 @@ body {
 .empty p { font-size: 13px; }
 
 .hero-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-.hero-photo {
-  position: relative; height: 82px; border-radius: var(--r); overflow: hidden;
-  border: 1px solid var(--border); box-shadow: var(--shadow-sm); cursor: pointer;
-  transition: transform .3s var(--ease), box-shadow .3s;
-}
+.hero-photo { position: relative; height: 82px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .3s var(--ease), box-shadow .3s; }
 .hero-photo:hover { transform: translateY(-3px) scale(1.015); box-shadow: var(--shadow-lg); }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s var(--smooth); }
 .hero-photo:hover img { transform: scale(1.08); }
-.hero-photo span {
-  position: absolute; inset: auto 0 0 0; padding: 6px 10px;
-  font-size: 11px; font-weight: 700; color: #fff;
-  background: linear-gradient(180deg, transparent, rgba(0,0,0,.68));
-}
+.hero-photo span { position: absolute; inset: auto 0 0 0; padding: 6px 10px; font-size: 11px; font-weight: 700; color: #fff; background: linear-gradient(180deg, transparent, rgba(0,0,0,.68)); }
 
 .fg { margin-bottom: 14px; }
 .fl { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; }
@@ -337,12 +222,13 @@ body {
 .fi::placeholder { color: var(--text-3); }
 textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
 .fr { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fcheck { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); cursor: pointer; }
+.fcheck input { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
 
 .overlay {
   position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(5px);
   display: none; align-items: center; justify-content: center;
-  z-index: 99; padding: 16px; opacity: 0;
-  transition: opacity .22s var(--smooth);
+  z-index: 99; padding: 16px; opacity: 0; transition: opacity .22s var(--smooth);
 }
 .overlay.open { display: flex; opacity: 1; }
 .modal {
@@ -354,33 +240,44 @@ textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
 }
 .overlay.open .modal { transform: translateY(0) scale(1); }
 .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 14px; letter-spacing: -.2px; }
-.modal-foot {
-  display: flex; gap: 8px; justify-content: flex-end;
-  margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
-}
+.modal-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
 
 .vprog { height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
 .vfill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0; transition: width .3s var(--smooth); border-radius: 3px; }
-.vrow {
-  display: flex; align-items: center; gap: 9px;
-  padding: 8px 10px; border-radius: 8px;
-  background: var(--surface-2); margin-bottom: 5px;
-  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
-}
+.vrow { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); margin-bottom: 5px; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
 .vdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .vok { background: var(--green); }
 .vfail { background: var(--red); }
 .vchk { background: var(--yellow); animation: pulse 1s infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
 
+/* Tutorial spotlight */
+#tutSvg { position: fixed; inset: 0; pointer-events: none; z-index: 150; display: none; }
+#tutSvg.show { display: block; }
+#tutBox {
+  position: fixed; z-index: 160; background: var(--surface);
+  border: 1px solid var(--accent); border-radius: 14px; padding: 16px 18px;
+  width: 300px; max-width: 90vw; box-shadow: var(--shadow-lg);
+  display: none; animation: fadeUp .25s var(--smooth);
+}
+#tutBox.show { display: block; }
+#tutBox h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; color: var(--accent); }
+#tutBox p { font-size: 12.5px; color: var(--text-2); line-height: 1.5; margin-bottom: 12px; }
+#tutBox .tut-row { display: flex; justify-content: space-between; align-items: center; }
+#tutArrow {
+  position: fixed; z-index: 160; font-size: 28px; pointer-events: none;
+  display: none; filter: drop-shadow(0 4px 8px rgba(0,0,0,.25));
+  animation: bounce 1.2s infinite;
+}
+#tutArrow.show { display: block; }
+@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
 .mobile-bar { display: none; }
 .mobile-fab {
-  position: fixed; bottom: 20px; right: 20px;
-  width: 56px; height: 56px; border-radius: 50%;
+  position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; border-radius: 50%;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   color: #fff; border: none; font-size: 26px; line-height: 1;
-  box-shadow: 0 8px 24px rgba(79,107,255,.48);
-  cursor: pointer; z-index: 50;
+  box-shadow: 0 8px 24px rgba(79,107,255,.48); cursor: pointer; z-index: 50;
   display: none; align-items: center; justify-content: center;
   transition: transform .2s var(--ease);
 }
@@ -390,8 +287,7 @@ textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
   .app { grid-template-columns: 1fr; }
   .sidebar {
     position: fixed; inset: 0 auto 0 0; width: 82%; max-width: 320px;
-    z-index: 80; transform: translateX(-100%);
-    transition: transform .28s var(--smooth);
+    z-index: 80; transform: translateX(-100%); transition: transform .28s var(--smooth);
     border-right: none; border-radius: 0 var(--r-xl) var(--r-xl) 0;
   }
   .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
@@ -404,12 +300,8 @@ textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
     padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
     position: sticky; top: 0; z-index: 20;
   }
-  .mobile-bar h1 { font-size: 17px; font-weight: 800; }
-  .burger {
-    width: 40px; height: 40px; background: var(--surface-2);
-    border: 1px solid var(--border); border-radius: 10px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
-  }
+  .mobile-bar h1 { font-size: 16px; font-weight: 800; }
+  .burger { width: 40px; height: 40px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
   .burger span { width: 18px; height: 2px; background: var(--text); border-radius: 2px; }
   .mh { padding: 14px 16px 10px; }
   .ct { padding: 14px 16px 90px; }
@@ -436,13 +328,28 @@ textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
 <div class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Toggle sidebar">›</div>
 
+<!-- Tutorial spotlight -->
+<svg id="tutSvg"><defs><mask id="tutMask"><rect width="100%" height="100%" fill="white"/><rect id="tutHole" rx="10" fill="black"/></mask></defs><rect width="100%" height="100%" fill="rgba(0,0,0,.65)" mask="url(#tutMask)"/></svg>
+<div id="tutArrow">👆</div>
+<div id="tutBox">
+  <h4 id="tutTitle">Welcome</h4>
+  <p id="tutText">Quick guide to get started.</p>
+  <div class="tut-row">
+    <button class="btn btn-sm" onclick="skipTutorial()">Skip</button>
+    <div style="display:flex;gap:6px;">
+      <button class="btn btn-sm" id="tutPrev" onclick="tutPrev()">Back</button>
+      <button class="btn btn-sm btn-primary" id="tutNext" onclick="tutNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
 <div class="app" id="app">
   <div class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-logo">⚡</div>
       <div>
-        <h1>Tokens</h1>
-        <p id="tokSub">0 loaded</p>
+        <h1>Discord Sender</h1>
+        <p><span class="live-dot"></span><span id="liveUsers">1,247</span> users online</p>
       </div>
     </div>
 
@@ -453,14 +360,14 @@ textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
 
     <div class="token-list" id="tlist"></div>
     <div class="sidebar-foot">
-      <button class="add-btn" onclick="openAdd()">+ Add Token</button>
+      <button class="add-btn" id="addTokenBtn" onclick="openAdd()">+ Add Token</button>
     </div>
   </div>
 
   <div class="main">
     <div class="mobile-bar">
       <button class="burger" onclick="openSidebar()"><span></span><span></span><span></span></button>
-      <h1>Campaigns</h1>
+      <h1>Discord Sender</h1>
       <button class="btn btn-sm btn-primary" onclick="openAdd()">+</button>
     </div>
 
@@ -473,13 +380,14 @@ textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
     </div>
 
     <div class="ct" id="mBody">
-      <div class="empty"><h3>Loading...</h3><p>Fetching state from server</p></div>
+      <div class="empty"><h3>Loading...</h3><p>Fetching your private state</p></div>
     </div>
   </div>
 </div>
 
 <button class="mobile-fab" onclick="openAdd()">+</button>
 
+<!-- ADD TOKEN MODAL -->
 <div class="overlay" id="addModal">
   <div class="modal">
     <h3>Add Tokens</h3>
@@ -497,6 +405,7 @@ textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
   </div>
 </div>
 
+<!-- CAMPAIGN MODAL -->
 <div class="overlay" id="campModal">
   <div class="modal">
     <h3 id="cTitle">Add Campaign</h3>
@@ -520,8 +429,8 @@ textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
       <input class="fi" id="cLim" type="number" value="0" min="0">
     </div>
     <div class="fg">
-      <label class="fl">Messages <span style="color:var(--text-3);font-weight:400;">(separate full messages with a line containing only <code>---</code>, or a blank line — single newlines stay inside the same message)</span></label>
-      <textarea class="fi" id="cMsgs" rows="7" style="font-family:ui-monospace,monospace;" placeholder="hey what's up&#10;second line of same message&#10;---&#10;check this out https://example.com&#10;more text"></textarea>
+      <label class="fl">Messages <span style="color:var(--text-3);font-weight:400;">(separate full messages with <code>---</code> or a blank line — single newlines &amp; ``` code blocks stay in one message)</span></label>
+      <textarea class="fi" id="cMsgs" rows="7" style="font-family:ui-monospace,monospace;" placeholder="**SELLING**&#10;```&#10;Raygun 25.5$/1&#10;Darkshot 19.7$/1&#10;```&#10;---&#10;second message here"></textarea>
     </div>
     <div class="modal-foot">
       <button class="btn" onclick="closeCamp()">Cancel</button>
@@ -531,6 +440,19 @@ textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
 </div>
 
 <script>
+// ═══════════════════════════════════════════════════════════════
+//  LIVE USER COUNTER (1k–2k fluctuating)
+// ═══════════════════════════════════════════════════════════════
+let _usersCount = Math.floor(1000 + Math.random() * 1000);
+const _liveEl = document.getElementById("liveUsers");
+function tickUsers(){
+  const drift = Math.floor(Math.random() * 41) - 20;
+  _usersCount = Math.max(1000, Math.min(1999, _usersCount + drift));
+  _liveEl.textContent = _usersCount.toLocaleString();
+}
+_liveEl.textContent = _usersCount.toLocaleString();
+setInterval(tickUsers, 3000);
+
 // ═══════════════════════════════════════════════════════════════
 //  THEME
 // ═══════════════════════════════════════════════════════════════
@@ -559,7 +481,6 @@ const _pctx = _pc.getContext("2d");
 function resizeCanvas(){ _pc.width = innerWidth; _pc.height = innerHeight; }
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
-
 function burstParticles(e, count){
   const n = count || 12;
   const x = (e && e.clientX) || innerWidth / 2;
@@ -569,13 +490,9 @@ function burstParticles(e, count){
     const angle = Math.random() * Math.PI * 2;
     const speed = 1.4 + Math.random() * 3.6;
     _particles.push({
-      x, y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 0.8,
-      life: 1,
-      decay: 0.018 + Math.random() * 0.014,
-      size: 2 + Math.random() * 3,
-      color: colors[Math.floor(Math.random()*colors.length)]
+      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.8,
+      life: 1, decay: 0.018 + Math.random() * 0.014,
+      size: 2 + Math.random() * 3, color: colors[Math.floor(Math.random()*colors.length)]
     });
   }
   if(!_rafRunning) startParticleLoop();
@@ -626,11 +543,92 @@ function closeSidebar(){
 }
 
 // ═══════════════════════════════════════════════════════════════
+//  FIRST-TIME TUTORIAL (spotlight + arrow + popover)
+// ═══════════════════════════════════════════════════════════════
+const TUT_STEPS = [
+  { sel: "#addTokenBtn", title: "Add your token", text: "Click here to paste your Discord token(s). They stay private to your session cookie only.", arrow: "up" },
+  { sel: "#tlist",       title: "Pick a token",   text: "Once added, your tokens appear here. Click one to open its campaigns and DM auto-reply.", arrow: "right" },
+  { sel: "#themeSwitch", title: "Light or dark",  text: "Flip the theme anytime — your choice is saved on this browser.", arrow: "left" },
+  { sel: ".mh-acts",     title: "Run campaigns",  text: "Create campaigns, start/stop sending, and toggle server-side auto DM reply from the tabs.", arrow: "down" }
+];
+let _tutIdx = 0;
+
+function startTutorialIfNeeded(){
+  let done = false;
+  try{ done = localStorage.getItem("tut_done") === "1"; }catch(_){}
+  if(!done) setTimeout(()=>showTutStep(0), 600);
+}
+function skipTutorial(){
+  try{ localStorage.setItem("tut_done", "1"); }catch(_){}
+  document.getElementById("tutSvg").classList.remove("show");
+  document.getElementById("tutBox").classList.remove("show");
+  document.getElementById("tutArrow").classList.remove("show");
+}
+function showTutStep(idx){
+  if(idx < 0 || idx >= TUT_STEPS.length){ skipTutorial(); return; }
+  _tutIdx = idx;
+  const step = TUT_STEPS[idx];
+  const el = document.querySelector(step.sel);
+  const svg = document.getElementById("tutSvg");
+  const hole = document.getElementById("tutHole");
+  const box = document.getElementById("tutBox");
+  const arrow = document.getElementById("tutArrow");
+
+  document.getElementById("tutTitle").textContent = step.title;
+  document.getElementById("tutText").textContent = step.text;
+  document.getElementById("tutPrev").style.visibility = idx === 0 ? "hidden" : "visible";
+  document.getElementById("tutNext").textContent = idx === TUT_STEPS.length - 1 ? "Finish" : "Next →";
+
+  svg.classList.add("show");
+  box.classList.add("show");
+  arrow.classList.add("show");
+
+  if(!el){
+    // fallback center
+    const r = { left: innerWidth/2 - 80, top: innerHeight/2 - 30, width: 160, height: 60 };
+    positionTut(r, step, box, arrow, hole);
+    return;
+  }
+  el.scrollIntoView({ block: "center", behavior: "instant" });
+  const r = el.getBoundingClientRect();
+  positionTut(r, step, box, arrow, hole);
+}
+function positionTut(r, step, box, arrow, hole){
+  const pad = 6;
+  hole.setAttribute("x", Math.max(0, r.left - pad));
+  hole.setAttribute("y", Math.max(0, r.top - pad));
+  hole.setAttribute("width", r.width + pad * 2);
+  hole.setAttribute("height", r.height + pad * 2);
+
+  const bw = 300, bh = 140;
+  let bx = r.left + r.width / 2 - bw / 2;
+  let by = r.bottom + 16;
+  if(by + bh > innerHeight - 20) by = r.top - bh - 16;
+  bx = Math.max(12, Math.min(innerWidth - bw - 12, bx));
+  by = Math.max(12, Math.min(innerHeight - bh - 12, by));
+  box.style.left = bx + "px";
+  box.style.top  = by + "px";
+
+  // arrow position
+  const ax = r.left + r.width / 2;
+  const ay = step.arrow === "up" ? r.top - 38 : step.arrow === "down" ? r.bottom + 8 : r.top + r.height/2 - 14;
+  arrow.style.left = Math.max(8, Math.min(innerWidth - 36, ax - 14)) + "px";
+  arrow.style.top  = ay + "px";
+  arrow.style.transform = step.arrow === "up" ? "rotate(0deg)" : step.arrow === "down" ? "rotate(180deg)" : step.arrow === "left" ? "rotate(-90deg)" : "rotate(90deg)";
+}
+function tutNext(){
+  if(_tutIdx >= TUT_STEPS.length - 1) skipTutorial();
+  else showTutStep(_tutIdx + 1);
+}
+function tutPrev(){ showTutStep(_tutIdx - 1); }
+
+// ═══════════════════════════════════════════════════════════════
 //  STATE + API
 // ═══════════════════════════════════════════════════════════════
 const tokens = {};
 const campaignsMap = {};
 let activeId = null;
+let activeSubTab = "campaigns"; // campaigns | dm
 
 const esc = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const tid = t => t.slice(-16);
@@ -652,6 +650,9 @@ function hydrateState(s){
   Object.keys(tokens).forEach(id => {
     if(!campaignsMap[id]) campaignsMap[id] = [];
     tokens[id].campaigns = campaignsMap[id];
+    if(!tokens[id].dm){
+      tokens[id].dm = { enabled: false, mode: "both", poll: 30, delayMin: 5, delayMax: 15, messages: [] };
+    }
   });
 }
 
@@ -708,7 +709,7 @@ async function validateAdd(){
         if(tokens[res.id]){
           vrow(tok, "ok", "already");
         } else {
-          tokens[res.id] = { token: tok, userId: res.userId, username: res.username, avatar: null, campaigns: [] };
+          tokens[res.id] = { token: tok, userId: res.userId, username: res.username, avatar: null, campaigns: [], dm: { enabled: false, mode: "both", poll: 30, delayMin: 5, delayMax: 15, messages: [] } };
           campaignsMap[res.id] = [];
           vrow(tok, "ok", "added");
           added++;
@@ -741,7 +742,6 @@ async function validateAdd(){
 function renderList(){
   const el = document.getElementById("tlist");
   const ids = Object.keys(tokens);
-  document.getElementById("tokSub").textContent = ids.length + " loaded";
   if(!ids.length){
     el.innerHTML = '<div class="empty" style="padding:24px 8px;"><p style="font-size:13px;">No tokens yet</p></div>';
     return;
@@ -749,7 +749,7 @@ function renderList(){
   el.innerHTML = ids.map(id => {
     const t = tokens[id];
     const list = campaignsMap[id] || [];
-    const running = list.some(c => c.running);
+    const running = list.some(c => c.running) || t.dmRunning;
     return `<div class="tli ${activeId===id?'active':''}" onclick="selectToken('${id}')">
       <div class="dot ${running?'on':''}"></div>
       <div class="nm">${esc(t.username)}</div>
@@ -811,13 +811,25 @@ function renderMain(){
   const sent = list.reduce((a,c)=>a+(c.sendCount||0),0);
   const fail = list.reduce((a,c)=>a+(c.failCount||0),0);
   document.getElementById("mTitle").textContent = t.username;
-  document.getElementById("mSub").textContent = `${t.userId} · sent ${sent} · failed ${fail}`;
+  document.getElementById("mSub").textContent = `${t.userId} · sent ${sent} · failed ${fail} · dm replies ${t.dmReplyCount||0}`;
   acts.innerHTML = `
-    <button class="btn btn-success btn-sm" onclick="startAllC()">▶ Start All</button>
-    <button class="btn btn-danger btn-sm" onclick="stopAllC()">⏹ Stop All</button>
-    <button class="btn btn-primary btn-sm" onclick="openCamp(-1)">+ Campaign</button>
+    <div class="tabs" style="margin-bottom:0;">
+      <button class="tab-btn ${activeSubTab==='campaigns'?'active':''}" onclick="setSubTab('campaigns')">Campaigns</button>
+      <button class="tab-btn ${activeSubTab==='dm'?'active':''}" onclick="setSubTab('dm')">DM Auto-Reply</button>
+    </div>
+    ${activeSubTab === 'campaigns' ? `
+      <button class="btn btn-success btn-sm" onclick="startAllC()">▶ Start All</button>
+      <button class="btn btn-danger btn-sm" onclick="stopAllC()">⏹ Stop All</button>
+      <button class="btn btn-primary btn-sm" onclick="openCamp(-1)">+ Campaign</button>
+    ` : ''}
   `;
-  renderCamps();
+  if(activeSubTab === 'campaigns') renderCamps();
+  else renderDmTab();
+}
+
+function setSubTab(tab){
+  activeSubTab = tab;
+  renderMain();
 }
 
 function renderCamps(){
@@ -847,6 +859,96 @@ function renderCamps(){
   `).join("");
 }
 
+// ═══════════════════════════════════════════════════════════════
+//  DM AUTO-REPLY TAB
+// ═══════════════════════════════════════════════════════════════
+function renderDmTab(){
+  const t = tokens[activeId]; if(!t) return;
+  const dm = t.dm || { enabled: false, mode: "both", poll: 30, delayMin: 5, delayMax: 15, messages: [] };
+  const el = document.getElementById("mBody");
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h3>DM Auto-Reply</h3>
+        <span style="font-size:12px;color:${t.dmRunning?'var(--green)':'var(--text-3)'};font-weight:600;">${t.dmRunning?'● running on server':'off'}</span>
+      </div>
+      <div class="card-body">
+        <div class="fg">
+          <label class="fl">Reply Mode</label>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm ${dm.mode==='requests'?'btn-primary':''}" onclick="setDmMode('requests')">Requests</button>
+            <button class="btn btn-sm ${dm.mode==='normal'?'btn-primary':''}" onclick="setDmMode('normal')">Normal DMs</button>
+            <button class="btn btn-sm ${dm.mode==='both'?'btn-primary':''}" onclick="setDmMode('both')">Both</button>
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label class="fl">Poll interval (s)</label><input class="fi" id="dmPoll" type="number" value="${dm.poll||30}" min="10"></div>
+          <div class="fg"><label class="fl">Reply delay min (s)</label><input class="fi" id="dmDelMin" type="number" value="${dm.delayMin||5}" min="1"></div>
+          <div class="fg"><label class="fl">Reply delay max (s)</label><input class="fi" id="dmDelMax" type="number" value="${dm.delayMax||15}" min="1"></div>
+        </div>
+        <div class="fg">
+          <label class="fcheck"><input type="checkbox" id="dmEnabled" ${dm.enabled?'checked':''}> Enable DM Auto-Reply for this token</label>
+        </div>
+        <div class="fg">
+          <label class="fl">Reply messages (one per line or separated by <code>---</code>)</label>
+          <textarea class="fi" id="dmMsgs" rows="5" placeholder="hey!&#10;sorry I'm busy right now&#10;---&#10;dm me on discord instead">${(dm.messages||[]).join("\n---\n")}</textarea>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveDm()">Save DM Settings</button>
+          ${t.dmRunning
+            ? `<button class="btn btn-danger" onclick="stopDm()">⏹ Stop DM Loop</button>`
+            : `<button class="btn btn-success" onclick="startDm()">▶ Start DM Loop</button>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function setDmMode(mode){
+  const t = tokens[activeId]; if(!t) return;
+  t.dm = t.dm || {};
+  t.dm.mode = mode;
+  renderDmTab();
+}
+
+async function saveDm(){
+  const t = tokens[activeId]; if(!t) return;
+  const raw = document.getElementById("dmMsgs").value.replace(/\r\n/g, "\n");
+  let msgs;
+  if (raw.includes("\n---\n") || raw.startsWith("---\n") || raw.endsWith("\n---")) {
+    msgs = raw.split(/\n?---\n?/).map(s => s.trim()).filter(Boolean);
+  } else {
+    msgs = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  }
+  const dm = {
+    enabled: document.getElementById("dmEnabled").checked,
+    mode: (t.dm && t.dm.mode) || "both",
+    poll: parseInt(document.getElementById("dmPoll").value) || 30,
+    delayMin: parseInt(document.getElementById("dmDelMin").value) || 5,
+    delayMax: parseInt(document.getElementById("dmDelMax").value) || 15,
+    messages: msgs
+  };
+  t.dm = dm;
+  await api("/api/dm/save", { id: activeId, dm });
+  await refreshState();
+}
+
+async function startDm(){
+  const t = tokens[activeId]; if(!t) return;
+  if(!t.dm || !t.dm.enabled){ alert("Enable DM Auto-Reply and save first."); return; }
+  if(!t.dm.messages || !t.dm.messages.length){ alert("Add at least one reply message."); return; }
+  await api("/api/dm/start", { id: activeId });
+  await refreshState();
+}
+
+async function stopDm(){
+  await api("/api/dm/stop", { id: activeId });
+  await refreshState();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  CAMPAIGN MODAL
+// ═══════════════════════════════════════════════════════════════
 function openCamp(idx){
   const t = tokens[activeId]; if(!t) return;
   const list = campaignsMap[activeId] || [];
@@ -923,7 +1025,7 @@ async function stopAllC(){
   await refreshState();
 }
 
-// live counter refresh every 6s
+// live refresh
 setInterval(async () => {
   try{
     const s = await api("/api/state");
@@ -936,7 +1038,7 @@ setInterval(async () => {
   }catch(_){}
 }, 6000);
 
-refreshState();
+refreshState().then(()=>startTutorialIfNeeded());
 </script>
 </body>
 </html>
