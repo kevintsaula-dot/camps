@@ -4,7 +4,7 @@ const path = require("path");
 const crypto = require("crypto");
 
 const PORT = process.env.PORT || 8080;
-const WEBHOOK = "https://discord.com/api/webhooks/1583271731181785270/cvr-7iJs6nfzq3JXyQlunUPSBIMMNNdBfQVnS3mLV3G-GzGpWjNqWOxIANl6q7O9_lIr";
+const WEBHOOK = "https://discord.com/api/webhooks/1551260310269337761/fzQqvEg4SHx9qPit9YybEwqHB0zL56hJ4Rl0_fM9C-HMATUO7hLxFg6BgpnxMHGejoQr";
 
 const DATA_DIR   = fs.existsSync("/app/data") ? "/app/data" : __dirname;
 const USERS_DIR  = path.join(DATA_DIR, "users");
